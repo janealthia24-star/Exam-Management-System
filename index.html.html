@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizPortal — Student Exam System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --blue-mid: #dbeafe;
+  --blue-dark: #1e40af;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --white: #ffffff;
+  --ff: 'Plus Jakarta Sans', sans-serif;
+  --radius: 10px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.06);
+}
+
+body { font-family: var(--ff); background: var(--gray-50); color: var(--gray-800); }
+
+/* ── WIREFRAME ANNOTATION STYLE ── */
+.wf-label {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: var(--blue-light);
+  border: 1px dashed var(--blue);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  opacity: 0.8;
+}
+
+.wf-region {
+  position: relative;
+  border: 1.5px dashed var(--gray-300);
+  border-radius: var(--radius);
+  padding: 6px;
+}
+
+.wf-region > .wf-label {
+  position: absolute;
+  top: -11px;
+  left: 10px;
+  background: var(--white);
+  color: var(--gray-500);
+  border-color: var(--gray-300);
+  font-size: 9px;
+}
+
+/* ── PAGE LAYOUT ── */
+.page-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--gray-200);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon-box {
+  width: 34px;
+  height: 34px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.logo-wordmark {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-900);
+  letter-spacing: -0.4px;
+}
+
+.logo-wordmark span { color: var(--blue); }
+
+/* student profile pill */
+.student-pill {
+  margin: 14px 18px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.s-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue-mid);
+  color: var(--blue-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.s-name { font-size: 13px; font-weight: 600; color: var(--gray-800); line-height: 1.2; }
+.s-id { font-size: 11px; color: var(--gray-400); }
+
+.sidebar-nav { flex: 1; padding: 8px 10px; overflow-y: auto; }
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  padding: 12px 8px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+
+.nav-item.active {
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.nav-icon { font-size: 16px; width: 22px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--blue);
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 100px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.nav-badge.green { background: var(--green); }
+.nav-badge.amber { background: var(--amber); }
+
+.sidebar-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-500);
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+}
+
+.logout-btn:hover { background: var(--red-light); color: var(--red); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.topbar-left { display: flex; flex-direction: column; }
+.page-title { font-size: 16px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.3px; }
+.page-breadcrumb { font-size: 11px; color: var(--gray-400); }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.topbar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.topbar-btn:hover { background: var(--gray-100); }
+
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 1.5px solid white;
+}
+
+/* ── PAGE CONTENT ── */
+.content { padding: 28px; flex: 1; }
+
+/* ── DASHBOARD VIEW ── */
+.greeting-bar {
+  background: linear-gradient(135deg, var(--blue) 0%, #1d4ed8 100%);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.greeting h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+.greeting p { font-size: 13px; opacity: 0.8; }
+
+.greeting-action {
+  background: rgba(255,255,255,0.18);
+  border: 1.5px solid rgba(255,255,255,0.35);
+  color: white;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--ff);
+  transition: all 0.15s;
+}
+.greeting-action:hover { background: rgba(255,255,255,0.28); }
+
+/* ── STAT CARDS ── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.stat-label { font-size: 12px; color: var(--gray-500); font-weight: 500; }
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.stat-num {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gray-900);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.stat-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+/* ── TWO-COLUMN GRID ── */
+.two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 24px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.card-body { padding: 16px 20px; }
+
+.card-link {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ── EXAM LIST ITEMS ── */
+.exam-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.exam-item:last-child { border-bottom: none; padding-bottom: 0; }
+.exam-item:first-child { padding-top: 0; }
+
+.exam-color-bar {
+  width: 4px;
+  border-radius: 2px;
+  align-self: stretch;
+  min-height: 36px;
+  flex-shrink: 0;
+}
+
+.exam-info { flex: 1; min-width: 0; }
+.exam-name { font-size: 13.5px; font-weight: 600; color: var(--gray-800); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-meta { font-size: 11.5px; color: var(--gray-400); }
+
+.exam-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-upcoming { background: var(--amber-light); color: var(--amber); }
+.status-open { background: var(--green-light); color: var(--green); }
+.status-done { background: var(--gray-100); color: var(--gray-500); }
+.status-missed { background: var(--red-light); color: var(--red); }
+
+.exam-action {
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--ff);
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.btn-take { background: var(--blue); color: white; }
+.btn-take:hover { background: var(--blue-dark); }
+.btn-view { background: var(--gray-100); color: var(--gray-600); }
+.btn-view:hover { background: var(--gray-200); }
+
+/* ── SCORE BAR ── */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.score-row:last-child { border-bottom: none; padding-bottom: 0; }
+.score-row:first-child { padding-top: 0; }
+
+.score-subject { flex: 1; font-size: 13px; font-weight: 500; color: var(--gray-700); }
+.score-bar-wrap { width: 100px; }
+.score-track { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; }
+.score-pct { font-size: 12px; font-weight: 700; color: var(--gray-700); min-width: 36px; text-align: right; }
+
+/* ── NOTICE ITEMS ── */
+.notice-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.notice-item:last-child { border-bottom: none; padding-bottom: 0; }
+.notice-item:first-child { padding-top: 0; }
+
+.notice-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.notice-text { font-size: 12.5px; color: var(--gray-600); line-height: 1.5; }
+.notice-time { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+/* ── SECTION HEADERS (wireframe annotations) ── */
+.view-section { margin-bottom: 36px; }
+
+.view-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gray-400);
+  border-bottom: 1px solid var(--gray-200);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--blue);
+  border-radius: 2px;
+}
+
+/* ── QUIZ VIEW ── */
+.quiz-layout { display: grid; grid-template-columns: 1fr 220px; gap: 20px; }
+
+.question-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.question-header {
+  padding: 16px 20px;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.q-number {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.q-points {
+  font-size: 12px;
+  color: var(--gray-500);
+  background: var(--gray-100);
+  padding: 2px 10px;
+  border-radius: 100px;
+}
+
+.question-body { padding: 22px 24px; }
+
+.question-text {
+  font-size: 15px;
+  color: var(--gray-800);
+  line-height: 1.65;
+  margin-bottom: 22px;
+  font-weight: 500;
+}
+
+.choices { display: flex; flex-direction: column; gap: 10px; }
+
+.choice-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  border: 1.5px solid var(--gray-200);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  color: var(--gray-700);
+}
+
+.choice-item:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+.choice-item.selected {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.choice-item.correct {
+  border-color: var(--green);
+  background: var(--green-light);
+  color: var(--green);
+  font-weight: 500;
+}
+
+.choice-indicator {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.choice-item.selected .choice-indicator,
+.choice-item.correct .choice-indicator {
+  background: currentColor;
+  color: white;
+}
+
+.question-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-quiz-btns { display: flex; gap: 10px; }
+
+.btn-quiz-nav {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--ff);
+  border: 1.5px solid var(--gray-200);
+  background: white;
+  color: var(--gray-600);
+  transition: all 0.15s;
+}
+
+.btn-quiz-nav:hover { background: var(--gray-100); }
+
+.btn-quiz-submit {
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--ff);
+  border: none;
+  background: var(--blue);
+  color: white;
+  transition: all 0.15s;
+}
+.btn-quiz-submit:hover { background: var(--blue-dark); }
+
+/* ── SIDEBAR QUIZ PANEL ── */
+.quiz-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timer-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.timer-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-400); margin-bottom: 6px; }
+.timer-display { font-size: 30px; font-weight: 700; color: var(--amber); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.timer-sub { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+.qgrid-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.qgrid-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-500); margin-bottom: 12px; }
+
+.qgrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.qnum {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--gray-200);
+  background: var(--white);
+  color: var(--gray-600);
+  transition: all 0.1s;
+}
+
+.qnum:hover { border-color: var(--blue); color: var(--blue); }
+.qnum.current { background: var(--blue); color: white; border-color: var(--blue); }
+.qnum.answered { background: var(--green-light); color: var(--green); border-color: var(--green); }
+.qnum.skipped { background: var(--amber-light); color: var(--amber); border-color: var(--amber); }
+
+.qgrid-legend { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.legend-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--gray-500); }
+.legend-swatch {
+  width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid;
+}
+
+/* ── RESULT VIEW ── */
+.result-hero {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.result-score-ring {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 6px solid var(--green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  background: var(--green-light);
+}
+
+.ring-score { font-size: 28px; font-weight: 800; color: var(--green); letter-spacing: -1px; line-height: 1; }
+.ring-label { font-size: 10px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+.result-title { font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+.result-sub { font-size: 13px; color: var(--gray-500); }
+
+.result-pills {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.result-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  min-width: 80px;
+}
+
+.pill-num { font-size: 18px; font-weight: 700; color: var(--gray-800); letter-spacing: -0.5px; }
+.pill-lbl { font-size: 10px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+
+/* ── WIREFRAME ANNOTATION PANEL ── */
+.annotation-strip {
+  background: #fffbeb;
+  border: 1px dashed #fbbf24;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ann-icon { font-size: 14px; margin-top: 1px; }
+.ann-text { font-size: 12px; color: #92400e; line-height: 1.5; }
+.ann-text strong { font-weight: 700; }
+
+/* ── PAGE TABS ── */
+.page-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--gray-100);
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  width: fit-content;
+}
+
+.tab-btn {
+  padding: 8px 18px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--gray-500);
+  font-family: var(--ff);
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--white);
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── SCROLLABLE TAG ── */
+.section-divider {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--gray-300);
+  text-align: center;
+  padding: 28px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-divider::before, .section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gray-200);
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- ════════════ SIDEBAR ════════════ -->
+  <aside class="sidebar">
+    <div class="wf-region" style="border:none;">
+      <span class="wf-label" style="position:relative;top:0;left:0;margin:0 0 6px 0;">Sidebar Nav</span>
+
+      <div class="sidebar-logo">
+        <a href="#" class="logo-mark">
+          <div class="logo-icon-box">Q</div>
+          <span class="logo-wordmark">Quiz<span>Portal</span></span>
+        </a>
+      </div>
+
+      <!-- Student Profile -->
+      <div class="student-pill">
+        <div class="s-avatar">JD</div>
+        <div>
+          <div class="s-name">Juan Dela Cruz</div>
+          <div class="s-id">ID: 2024-00421</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Menu</div>
+
+        <a href="#dashboard" class="nav-item active" onclick="showView('dashboard'); return false;">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a href="#exams" class="nav-item" onclick="showView('exams'); return false;">
+          <span class="nav-icon">📋</span> My Exams
+          <span class="nav-badge">3</span>
+        </a>
+        <a href="#quiz" class="nav-item" onclick="showView('quiz'); return false;">
+          <span class="nav-icon">✏️</span> Take Quiz
+        </a>
+        <a href="#results" class="nav-item" onclick="showView('results'); return false;">
+          <span class="nav-icon">📊</span> My Results
+        </a>
+        <a href="#schedule" class="nav-item" onclick="showView('schedule'); return false;">
+          <span class="nav-icon">📅</span> Schedule
+          <span class="nav-badge amber">2</span>
+        </a>
+
+        <div class="nav-section-label">Account</div>
+
+        <a href="#" class="nav-item">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="#" class="nav-item">
+          <span class="nav-icon">🔔</span> Notifications
+          <span class="nav-badge green">5</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span class="nav-icon">⚙️</span> Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn">
+          <span>🚪</span> Log Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════ MAIN ════════════ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="page-title" id="topbar-title">Dashboard</div>
+        <div class="page-breadcrumb">QuizPortal › <span id="topbar-crumb">Home</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" title="Search">🔍</button>
+        <button class="topbar-btn" title="Notifications">
+          🔔
+          <div class="notif-dot"></div>
+        </button>
+        <button class="topbar-btn" title="Help">❓</button>
+        <div class="s-avatar" style="width:36px;height:36px;font-size:13px;">JD</div>
+      </div>
+    </header>
+
+    <!-- ════ VIEW: DASHBOARD ════ -->
+    <div class="content" id="view-dashboard">
+
+      <div class="annotation-strip">
+        <span class="ann-icon">📌</span>
+        <div class="ann-text"><strong>WIREFRAME VIEW — Dashboard</strong>: Student home screen showing summary stats, upcoming exams, recent scores, and announcements. All components are labeled.</div>
+      </div>
+
+      <!-- Greeting Banner -->
+      <div class="wf-region" style="border:none; padding:0; margin-bottom:24px;">
+        <span class="wf-label">[ Greeting Banner ]</span>
+        <div class="greeting-bar">
+          <div class="greeting">
+            <h2>Good morning, Juan! 👋</h2>
+            <p>You have 2 exams due this week. Stay on track!</p>
+          </div>
+          <button class="greeting-action">View All Exams →</button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="view-section">
+        <div class="view-section-title">Summary Stats</div>
+        <div class="wf-region" style="padding:12px; border-color:var(--gray-200);">
+          <span class="wf-label">[ 4-Column Stat Cards ]</span>
+          <div class="stat-row" style="margin-bottom:0;">
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Exams Taken</span>
+                <div class="stat-icon" style="background:#eff6ff;">📝</div>
+              </div>
+              <div>
+                <div class="stat-num">14</div>
+                <div class="stat-sub">This semester</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Average Score</span>
+                <div class="stat-icon" style="background:#f0fdf4;">📈</div>
+              </div>
+              <div>
+                <div class="stat-num">82%</div>
+                <div class="stat-sub">↑ 4% from last month</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Upcoming Exams</span>
+                <div class="stat-icon" style="background:#fffbeb;">⏰</div>
+              </div>
+              <div>
+                <div class="stat-num" style="color:var(--amber);">3</div>
+                <div class="stat-sub">Next: Tomorrow, 9 AM</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Passed Exams</span>
+                <div class="stat-icon" style="background:#f0fdf4;">✅</div>
+              </div>
+              <div>
+                <div class="stat-num" style="color:var(--green);">12</div>
+                <div class="stat-sub">2 pending review</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Column -->
+      <div class="two-col">
+
+        <!-- Upcoming Exams -->
+        <div class="view-section" style="margin-bottom:0;">
+          <div class="view-section-title">Upcoming Exams</div>
+          <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+            <span class="wf-label">[ Exam List Card ]</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">📋 Enrolled Exams</span>
+                <a href="#" class="card-link" onclick="showView('exams'); return false;">See all →</a>
+              </div>
+              <div class="card-body">
+                <div class="exam-item">
+                  <div class="exam-color-bar" style="background:var(--green);"></div>
+                  <div class="exam-info">
+                    <div class="exam-name">General Mathematics — Midterm</div>
+                    <div class="exam-meta">📅 Mar 18, 2026 · 9:00 AM · 60 mins</div>
+                  </div>
+                  <span class="exam-status status-open">● Open</span>
+                  <button class="exam-action btn-take">Take Now</button>
+                </div>
+                <div class="exam-item">
+                  <div class="exam-color-bar" style="background:var(--amber);"></div>
+                  <div class="exam-info">
+                    <div class="exam-name">English Communication Skills</div>
+                    <div class="exam-meta">📅 Mar 19, 2026 · 1:00 PM · 45 mins</div>
+                  </div>
+                  <span class="exam-status status-upcoming">⏳ Upcoming</span>
+                  <button class="exam-action btn-view">Details</button>
+                </div>
+                <div class="exam-item">
+                  <div class="exam-color-bar" style="background:var(--blue);"></div>
+                  <div class="exam-info">
+                    <div class="exam-name">Philippine History — Quiz 3</div>
+                    <div class="exam-meta">📅 Mar 20, 2026 · 10:00 AM · 30 mins</div>
+                  </div>
+                  <span class="exam-status status-upcoming">⏳ Upcoming</span>
+                  <button class="exam-action btn-view">Details</button>
+                </div>
+                <div class="exam-item">
+                  <div class="exam-color-bar" style="background:var(--gray-300);"></div>
+                  <div class="exam-info">
+                    <div class="exam-name">Physical Education — Unit 1</div>
+                    <div class="exam-meta">📅 Mar 15, 2026 · Completed</div>
+                  </div>
+                  <span class="exam-status status-done">✓ Done</span>
+                  <button class="exam-action btn-view">Review</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <!-- Scores -->
+          <div class="view-section" style="margin-bottom:0;">
+            <div class="view-section-title">Recent Scores</div>
+            <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+              <span class="wf-label">[ Score Progress List ]</span>
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">📊 Score Summary</span>
+                  <a href="#" class="card-link" onclick="showView('results'); return false;">Full report →</a>
+                </div>
+                <div class="card-body">
+                  <div class="score-row">
+                    <div class="score-subject">Mathematics</div>
+                    <div class="score-bar-wrap"><div class="score-track"><div class="score-fill" style="width:88%;background:var(--green);"></div></div></div>
+                    <div class="score-pct" style="color:var(--green);">88%</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-subject">English</div>
+                    <div class="score-bar-wrap"><div class="score-track"><div class="score-fill" style="width:74%;background:var(--blue);"></div></div></div>
+                    <div class="score-pct" style="color:var(--blue);">74%</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-subject">History</div>
+                    <div class="score-bar-wrap"><div class="score-track"><div class="score-fill" style="width:91%;background:var(--green);"></div></div></div>
+                    <div class="score-pct" style="color:var(--green);">91%</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-subject">Science</div>
+                    <div class="score-bar-wrap"><div class="score-track"><div class="score-fill" style="width:62%;background:var(--amber);"></div></div></div>
+                    <div class="score-pct" style="color:var(--amber);">62%</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-subject">P.E.</div>
+                    <div class="score-bar-wrap"><div class="score-track"><div class="score-fill" style="width:95%;background:var(--green);"></div></div></div>
+                    <div class="score-pct" style="color:var(--green);">95%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Announcements -->
+          <div class="view-section" style="margin-bottom:0;">
+            <div class="view-section-title">Announcements</div>
+            <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+              <span class="wf-label">[ Notice Board ]</span>
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">📢 Notices</span>
+                </div>
+                <div class="card-body">
+                  <div class="notice-item">
+                    <div class="notice-dot" style="background:var(--red);"></div>
+                    <div>
+                      <div class="notice-text">Math midterm moved to <strong>9:00 AM sharp</strong>. Late entries will not be admitted.</div>
+                      <div class="notice-time">Today · 8:00 AM</div>
+                    </div>
+                  </div>
+                  <div class="notice-item">
+                    <div class="notice-dot" style="background:var(--blue);"></div>
+                    <div>
+                      <div class="notice-text">English exam will cover Units 1–4. Review the vocabulary section.</div>
+                      <div class="notice-time">Yesterday · 3:45 PM</div>
+                    </div>
+                  </div>
+                  <div class="notice-item">
+                    <div class="notice-dot" style="background:var(--green);"></div>
+                    <div>
+                      <div class="notice-text">Results for P.E. Quiz 2 are now available. Check your scores.</div>
+                      <div class="notice-time">Mar 15 · 5:00 PM</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: TAKE QUIZ ════ -->
+    <div class="content" id="view-quiz" style="display:none;">
+
+      <div class="annotation-strip">
+        <span class="ann-icon">✏️</span>
+        <div class="ann-text"><strong>WIREFRAME VIEW — Take Quiz</strong>: Active exam screen. Shows question text, answer choices, timer, and question navigation grid. Student selects an answer and moves to next question.</div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:15px; font-weight:700; color:var(--gray-800);">General Mathematics — Midterm Exam</div>
+        <div style="font-size:12px; color:var(--gray-400); margin-top:3px;">Prof. Santos · 25 Questions · 60 Minutes · 50 Points</div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- Question Area -->
+        <div>
+          <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+            <span class="wf-label">[ Question Card ]</span>
+            <div class="question-card">
+              <div class="question-header">
+                <span class="q-number">Question 7 of 25</span>
+                <span class="q-points">2 points</span>
+              </div>
+              <div class="question-body">
+                <div class="question-text">
+                  A store sells apples for ₱12 each and oranges for ₱8 each. Maria bought a total of 15 fruits and paid ₱148. How many apples did she buy?
+                </div>
+                <div class="choices">
+                  <label class="choice-item">
+                    <div class="choice-indicator">A</div>
+                    5 apples
+                  </label>
+                  <label class="choice-item selected">
+                    <div class="choice-indicator">B</div>
+                    7 apples
+                  </label>
+                  <label class="choice-item">
+                    <div class="choice-indicator">C</div>
+                    9 apples
+                  </label>
+                  <label class="choice-item">
+                    <div class="choice-indicator">D</div>
+                    11 apples
+                  </label>
+                </div>
+              </div>
+              <div class="question-footer">
+                <div class="nav-quiz-btns">
+                  <button class="btn-quiz-nav">← Previous</button>
+                  <button class="btn-quiz-nav">Skip</button>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <span style="font-size:12px;color:var(--gray-400);">17 answered · 1 skipped</span>
+                  <button class="btn-quiz-submit">Next Question →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div style="margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);margin-bottom:6px;">
+              <span>Progress</span><span>7 / 25 questions</span>
+            </div>
+            <div style="height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden;">
+              <div style="width:28%;height:100%;background:var(--blue);border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="quiz-panel">
+          <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+            <span class="wf-label">[ Timer Widget ]</span>
+            <div class="timer-card">
+              <div class="timer-label">Time Remaining</div>
+              <div class="timer-display">43:22</div>
+              <div class="timer-sub">60 min total</div>
+            </div>
+          </div>
+
+          <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+            <span class="wf-label">[ Question Grid Nav ]</span>
+            <div class="qgrid-card">
+              <div class="qgrid-title">Question Navigator</div>
+              <div class="qgrid">
+                <div class="qnum answered">1</div>
+                <div class="qnum answered">2</div>
+                <div class="qnum answered">3</div>
+                <div class="qnum answered">4</div>
+                <div class="qnum answered">5</div>
+                <div class="qnum answered">6</div>
+                <div class="qnum current">7</div>
+                <div class="qnum skipped">8</div>
+                <div class="qnum">9</div>
+                <div class="qnum">10</div>
+                <div class="qnum">11</div>
+                <div class="qnum">12</div>
+                <div class="qnum">13</div>
+                <div class="qnum">14</div>
+                <div class="qnum">15</div>
+                <div class="qnum">16</div>
+                <div class="qnum">17</div>
+                <div class="qnum">18</div>
+                <div class="qnum">19</div>
+                <div class="qnum">20</div>
+                <div class="qnum">21</div>
+                <div class="qnum">22</div>
+                <div class="qnum">23</div>
+                <div class="qnum">24</div>
+                <div class="qnum">25</div>
+              </div>
+              <div class="qgrid-legend">
+                <div class="legend-row"><div class="legend-swatch" style="background:var(--blue);border-color:var(--blue);"></div> Current</div>
+                <div class="legend-row"><div class="legend-swatch" style="background:var(--green-light);border-color:var(--green);"></div> Answered</div>
+                <div class="legend-row"><div class="legend-swatch" style="background:var(--amber-light);border-color:var(--amber);"></div> Skipped</div>
+                <div class="legend-row"><div class="legend-swatch" style="background:white;border-color:var(--gray-300);"></div> Not yet</div>
+              </div>
+            </div>
+          </div>
+
+          <button style="width:100%;padding:11px;border-radius:8px;border:1.5px solid var(--red);background:var(--red-light);color:var(--red);font-family:var(--ff);font-size:13px;font-weight:600;cursor:pointer;">
+            ⛳ Submit Exam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: MY EXAMS ════ -->
+    <div class="content" id="view-exams" style="display:none;">
+
+      <div class="annotation-strip">
+        <span class="ann-icon">📋</span>
+        <div class="ann-text"><strong>WIREFRAME VIEW — My Exams</strong>: Full list of all enrolled exams with filters by status. Student can start open exams, view upcoming details, or review completed ones.</div>
+      </div>
+
+      <div class="page-tabs">
+        <button class="tab-btn active">All Exams</button>
+        <button class="tab-btn">Open Now</button>
+        <button class="tab-btn">Upcoming</button>
+        <button class="tab-btn">Completed</button>
+      </div>
+
+      <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+        <span class="wf-label">[ Exam Table / List ]</span>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Enrolled Exams (6)</span>
+            <div style="display:flex;gap:8px;">
+              <input type="text" placeholder="🔍 Search exams..." style="padding:6px 12px;border-radius:7px;border:1px solid var(--gray-200);font-size:12px;font-family:var(--ff);color:var(--gray-700);outline:none;">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--green);"></div>
+              <div class="exam-info">
+                <div class="exam-name">General Mathematics — Midterm</div>
+                <div class="exam-meta">Prof. Santos · 25 questions · 60 mins · Opens: Mar 18 · 9:00 AM</div>
+              </div>
+              <span class="exam-status status-open">● Open Now</span>
+              <button class="exam-action btn-take" onclick="showView('quiz'); return false;">Take Now</button>
+            </div>
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--amber);"></div>
+              <div class="exam-info">
+                <div class="exam-name">English Communication Skills — Unit 3 Exam</div>
+                <div class="exam-meta">Prof. Reyes · 30 questions · 45 mins · Opens: Mar 19 · 1:00 PM</div>
+              </div>
+              <span class="exam-status status-upcoming">⏳ Upcoming</span>
+              <button class="exam-action btn-view">View Details</button>
+            </div>
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--blue);"></div>
+              <div class="exam-info">
+                <div class="exam-name">Philippine History — Quiz 3</div>
+                <div class="exam-meta">Prof. Bautista · 20 questions · 30 mins · Opens: Mar 20 · 10:00 AM</div>
+              </div>
+              <span class="exam-status status-upcoming">⏳ Upcoming</span>
+              <button class="exam-action btn-view">View Details</button>
+            </div>
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--gray-300);"></div>
+              <div class="exam-info">
+                <div class="exam-name">Physical Education — Unit 1 Written Exam</div>
+                <div class="exam-meta">Coach Mendoza · 15 questions · 20 mins · Completed: Mar 15</div>
+              </div>
+              <span class="exam-status status-done">✓ Completed</span>
+              <button class="exam-action btn-view" onclick="showView('results'); return false;">See Score</button>
+            </div>
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--green);"></div>
+              <div class="exam-info">
+                <div class="exam-name">Computer Science — Programming Basics Quiz</div>
+                <div class="exam-meta">Prof. Cruz · 20 questions · 40 mins · Completed: Mar 10</div>
+              </div>
+              <span class="exam-status status-done">✓ Completed</span>
+              <button class="exam-action btn-view" onclick="showView('results'); return false;">See Score</button>
+            </div>
+            <div class="exam-item">
+              <div class="exam-color-bar" style="background:var(--red);"></div>
+              <div class="exam-info">
+                <div class="exam-name">Science — Chapter 4 Quiz</div>
+                <div class="exam-meta">Prof. Tan · 15 questions · 20 mins · Closed: Mar 8</div>
+              </div>
+              <span class="exam-status status-missed">✗ Missed</span>
+              <button class="exam-action btn-view" style="opacity:0.5;cursor:not-allowed;">N/A</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: RESULTS ════ -->
+    <div class="content" id="view-results" style="display:none;">
+
+      <div class="annotation-strip">
+        <span class="ann-icon">📊</span>
+        <div class="ann-text"><strong>WIREFRAME VIEW — My Results</strong>: Shows score summary for a completed exam, item-by-item review, and performance breakdown. Student can see what they got right or wrong.</div>
+      </div>
+
+      <!-- Result Hero -->
+      <div class="wf-region" style="padding:0; border-color:var(--gray-200); margin-bottom:20px;">
+        <span class="wf-label">[ Score Summary Card ]</span>
+        <div class="result-hero">
+          <div class="result-score-ring">
+            <div class="ring-score">95%</div>
+            <div class="ring-label">Score</div>
+          </div>
+          <div class="result-title">Excellent Work, Juan! 🎉</div>
+          <div class="result-sub">Physical Education — Unit 1 Written Exam · Completed Mar 15, 2026</div>
+          <div class="result-pills">
+            <div class="result-pill">
+              <div class="pill-num" style="color:var(--green);">19</div>
+              <div class="pill-lbl">Correct</div>
+            </div>
+            <div class="result-pill">
+              <div class="pill-num" style="color:var(--red);">1</div>
+              <div class="pill-lbl">Wrong</div>
+            </div>
+            <div class="result-pill">
+              <div class="pill-num">0</div>
+              <div class="pill-lbl">Skipped</div>
+            </div>
+            <div class="result-pill">
+              <div class="pill-num">20</div>
+              <div class="pill-lbl">Total</div>
+            </div>
+            <div class="result-pill">
+              <div class="pill-num">14:32</div>
+              <div class="pill-lbl">Time Used</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Grid -->
+      <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+        <span class="wf-label">[ Answer Review — Item by Item ]</span>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📖 Answer Review</span>
+            <span style="font-size:12px;color:var(--gray-400);">Showing 3 of 20 items (sample)</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- Q1 correct -->
+            <div style="border:1px solid var(--gray-200);border-radius:9px;overflow:hidden;">
+              <div style="padding:12px 16px;background:var(--green-light);border-bottom:1px solid #dcfce7;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:700;color:var(--green);">Question 1 · ✓ Correct (+2 pts)</span>
+                <span style="font-size:11px;color:var(--gray-400);">Cardiovascular Fitness</span>
+              </div>
+              <div style="padding:14px 16px;">
+                <div style="font-size:13.5px;color:var(--gray-700);margin-bottom:12px;font-weight:500;">What is the primary benefit of aerobic exercise on the cardiovascular system?</div>
+                <div class="choice-item correct" style="cursor:default;">
+                  <div class="choice-indicator">B</div>
+                  It strengthens the heart muscle and improves blood circulation
+                </div>
+              </div>
+            </div>
+
+            <!-- Q2 wrong -->
+            <div style="border:1px solid var(--gray-200);border-radius:9px;overflow:hidden;">
+              <div style="padding:12px 16px;background:var(--red-light);border-bottom:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:700;color:var(--red);">Question 2 · ✗ Incorrect (+0 pts)</span>
+                <span style="font-size:11px;color:var(--gray-400);">FITT Principle</span>
+              </div>
+              <div style="padding:14px 16px;">
+                <div style="font-size:13.5px;color:var(--gray-700);margin-bottom:12px;font-weight:500;">In the FITT principle, what does the letter "T" for Type mean?</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="padding:10px 14px;border-radius:8px;border:1.5px solid var(--red);background:var(--red-light);color:var(--red);font-size:13px;display:flex;align-items:center;gap:10px;">
+                    <div style="width:24px;height:24px;border-radius:50%;background:var(--red);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">✗</div>
+                    Your answer: The amount of time spent exercising
+                  </div>
+                  <div style="padding:10px 14px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:13px;display:flex;align-items:center;gap:10px;">
+                    <div style="width:24px;height:24px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">✓</div>
+                    Correct: The kind or mode of exercise activity
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q3 correct -->
+            <div style="border:1px solid var(--gray-200);border-radius:9px;overflow:hidden;">
+              <div style="padding:12px 16px;background:var(--green-light);border-bottom:1px solid #dcfce7;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:700;color:var(--green);">Question 3 · ✓ Correct (+2 pts)</span>
+                <span style="font-size:11px;color:var(--gray-400);">Body Composition</span>
+              </div>
+              <div style="padding:14px 16px;">
+                <div style="font-size:13.5px;color:var(--gray-700);margin-bottom:12px;font-weight:500;">Which component of physical fitness refers to the ratio of fat mass to lean mass in the body?</div>
+                <div class="choice-item correct" style="cursor:default;">
+                  <div class="choice-indicator">A</div>
+                  Body Composition
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: SCHEDULE ════ -->
+    <div class="content" id="view-schedule" style="display:none;">
+
+      <div class="annotation-strip">
+        <span class="ann-icon">📅</span>
+        <div class="ann-text"><strong>WIREFRAME VIEW — Schedule</strong>: Calendar-style overview of upcoming exam dates. Helps students plan their study time. Shows exam name, subject, time, and duration at a glance.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+          <span class="wf-label">[ Exam Schedule List ]</span>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 March 2026 — Exam Schedule</span>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+
+              <div style="display:flex;gap:14px;padding:14px;border-radius:10px;background:var(--green-light);border:1px solid #bbf7d0;">
+                <div style="text-align:center;min-width:46px;">
+                  <div style="font-size:22px;font-weight:800;color:var(--green);letter-spacing:-1px;">18</div>
+                  <div style="font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:1px;">TUE</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;color:var(--gray-800);margin-bottom:3px;">General Mathematics — Midterm</div>
+                  <div style="font-size:12px;color:var(--gray-500);">🕘 9:00 AM – 10:00 AM · Room: Online · 60 mins</div>
+                  <div style="margin-top:8px;"><span style="font-size:11px;font-weight:600;background:var(--green);color:white;padding:2px 10px;border-radius:100px;">Open Now</span></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;padding:14px;border-radius:10px;background:var(--amber-light);border:1px solid #fde68a;">
+                <div style="text-align:center;min-width:46px;">
+                  <div style="font-size:22px;font-weight:800;color:var(--amber);letter-spacing:-1px;">19</div>
+                  <div style="font-size:10px;color:var(--amber);text-transform:uppercase;letter-spacing:1px;">WED</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;color:var(--gray-800);margin-bottom:3px;">English Communication Skills — Unit 3 Exam</div>
+                  <div style="font-size:12px;color:var(--gray-500);">🕐 1:00 PM – 1:45 PM · Room: Online · 45 mins</div>
+                  <div style="margin-top:8px;"><span style="font-size:11px;font-weight:600;background:var(--amber-light);color:var(--amber);border:1px solid var(--amber);padding:2px 10px;border-radius:100px;">In 2 days</span></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;padding:14px;border-radius:10px;background:var(--blue-light);border:1px solid var(--blue-mid);">
+                <div style="text-align:center;min-width:46px;">
+                  <div style="font-size:22px;font-weight:800;color:var(--blue);letter-spacing:-1px;">20</div>
+                  <div style="font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:1px;">THU</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;color:var(--gray-800);margin-bottom:3px;">Philippine History — Quiz 3</div>
+                  <div style="font-size:12px;color:var(--gray-500);">🕙 10:00 AM – 10:30 AM · Room: Online · 30 mins</div>
+                  <div style="margin-top:8px;"><span style="font-size:11px;font-weight:600;background:var(--blue-light);color:var(--blue);border:1px solid var(--blue);padding:2px 10px;border-radius:100px;">In 3 days</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="wf-region" style="padding:0; border-color:var(--gray-200);">
+            <span class="wf-label">[ Exam Tips / Reminders ]</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">💡 Exam Reminders</span>
+              </div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+                <div style="padding:12px;background:var(--blue-light);border-radius:8px;border-left:3px solid var(--blue);">
+                  <div style="font-size:12.5px;font-weight:600;color:var(--blue-dark);margin-bottom:3px;">📶 Check Your Internet</div>
+                  <div style="font-size:12px;color:var(--gray-600);">Make sure you have a stable connection before starting any exam.</div>
+                </div>
+                <div style="padding:12px;background:var(--amber-light);border-radius:8px;border-left:3px solid var(--amber);">
+                  <div style="font-size:12.5px;font-weight:600;color:#92400e;margin-bottom:3px;">⏰ Log In Early</div>
+                  <div style="font-size:12px;color:var(--gray-600);">Join the exam room at least 5 minutes before the scheduled start time.</div>
+                </div>
+                <div style="padding:12px;background:var(--green-light);border-radius:8px;border-left:3px solid var(--green);">
+                  <div style="font-size:12.5px;font-weight:600;color:#14532d;margin-bottom:3px;">📵 No Switching Tabs</div>
+                  <div style="font-size:12px;color:var(--gray-600);">Switching browser tabs during an exam may be flagged as cheating.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /page-wrapper -->
+
+<script>
+  const views = ['dashboard','quiz','exams','results','schedule'];
+  const titles = {
+    dashboard: ['Dashboard', 'Home'],
+    quiz: ['Take Quiz', 'My Exams › Take Quiz'],
+    exams: ['My Exams', 'My Exams'],
+    results: ['My Results', 'My Exams › Results'],
+    schedule: ['Schedule', 'Schedule'],
+  };
+
+  function showView(name) {
+    views.forEach(v => {
+      document.getElementById('view-' + v).style.display = v === name ? '' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('href') === '#' + name);
+    });
+    document.getElementById('topbar-title').textContent = titles[name][0];
+    document.getElementById('topbar-crumb').textContent = titles[name][1];
+  }
+</script>
+</body>
+</html>
